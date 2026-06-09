@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0">
+    <title>学生反馈拼装器 • 郭庆杰专用版</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-light: #e8f0fe;
+            --bg: #f5f7fb;
+            --card: #ffffff;
+            --text: #2c3e50;
+            --text-secondary: #5f6b7a;
+            --border: #e2e8f0;
+            --radius: 16px;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+            --danger: #c62828;
+            --danger-bg: #fee9e9;
+            --success: #0d904f;
+            --success-bg: #e6f7ee;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 16px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+            background: var(--card);
+            border-radius: 24px;
+            padding: 20px 22px;
+            box-shadow: var(--shadow);
+        }
+        h1 {
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 4px;
+        }
+        h1 .badge {
+            background: var(--primary-light);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        .subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+        }
+
+        .top-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 12px;
+            background: #fafbfc;
+            padding: 12px 14px;
+            border-radius: var(--radius);
+        }
+        .top-bar .field {
+            font-weight: 600;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+        .top-bar select,
+        .top-bar input {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 14px;
+            outline: none;
+            background: #fff;
+            min-width: 80px;
+        }
+        .top-bar select:focus,
+        .top-bar input:focus {
+            border-color: var(--primary);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin: 16px 0 12px;
+            border-bottom: 2px solid #e9eef2;
+            padding-bottom: 6px;
+            flex-wrap: wrap;
+        }
+        .tab {
+            font-size: 14px;
+            font-weight: 500;
+            padding: 7px 15px;
+            border-radius: 10px 10px 0 0;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: 0.2s;
+        }
+        .tab.active {
+            color: var(--primary);
+            background: var(--primary-light);
+            font-weight: 700;
+        }
+        .panel {
+            display: none;
+            animation: fade 0.25s;
+        }
+        .panel.active {
+            display: block;
+        }
+        @keyframes fade {
+            from {
+                opacity: 0.5;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .category-block {
+            margin-bottom: 12px;
+            background: #fafbfc;
+            border-radius: var(--radius);
+            padding: 12px 14px;
+        }
+        .category-title {
+            font-weight: 700;
+            font-size: 15px;
+            margin-bottom: 8px;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .book-selector {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+        .book-selector select {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 13px;
+            background: #fff;
+        }
+        .keyword-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px 8px;
+        }
+        .keyword-option {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: #fff;
+            padding: 5px 10px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .keyword-option input {
+            accent-color: var(--primary);
+            width: 14px;
+            height: 14px;
+            margin: 0;
+        }
+        .keyword-option:hover {
+            border-color: var(--primary);
+            background: #f0f7ff;
+        }
+        .keyword-option:has(input:checked) {
+            background: #e8f0fe;
+            border-color: var(--primary);
+            font-weight: 500;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin: 16px 0 12px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 9px 18px;
+            border-radius: 24px;
+            border: none;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(26, 115, 232, 0.3);
+        }
+        .btn-primary:hover {
+            background: #1557b0;
+            transform: translateY(-1px);
+        }
+        .btn-outline {
+            background: #e8f0fe;
+            color: var(--primary);
+        }
+        .btn-ghost {
+            background: #f1f5f9;
+            color: #475569;
+        }
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 13px;
+            border-radius: 20px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            background: #e8f0fe;
+            color: var(--primary);
+            white-space: nowrap;
+        }
+        .btn-sm.danger {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        .result-box {
+            background: #f8fafc;
+            border-radius: var(--radius);
+            padding: 16px;
+            font-size: 15px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            min-height: 80px;
+            border: 1px solid #dce3eb;
+            margin: 8px 0;
+            font-family: inherit;
+        }
+        .result-box:empty::before {
+            content: '点击上方按钮生成反馈，也可直接编辑修改';
+            color: #a0aec0;
+        }
+
+        .manage-category {
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 14px;
+            border: 1px solid #e9eef2;
+        }
+        .manage-category-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+        .keyword-tag {
+            background: #fff;
+            border: 1px solid #d0d7e2;
+            border-radius: 20px;
+            padding: 4px 11px;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin: 2px 4px;
+        }
+        .keyword-tag button {
+            background: transparent;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            color: #a0aec0;
+            padding: 0 2px;
+        }
+        .add-keyword-form {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .add-keyword-form input {
+            flex: 1;
+            border: 1px solid #dde3ea;
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-size: 13px;
+            outline: none;
+        }
+        hr {
+            margin: 16px 0 10px;
+            border: 0.5px solid #e2e8f0;
+        }
+        .hint {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: #fff;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-size: 14px;
+            z-index: 999;
+            animation: toastIn 0.3s ease, toastOut 0.3s ease 1.8s forwards;
+            pointer-events: none;
+        }
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+        @keyframes toastOut {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-16px);
+            }
+        }
+        @media (max-width: 500px) {
+            .container {
+                padding: 12px 8px;
+            }
+            .keyword-option {
+                padding: 4px 8px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📋 学生反馈拼装器 <span class="badge">郭庆杰专用版</span></h1>
+    <p class="subtitle">勾选关键词快速组装反馈 · 支持课本知识点筛选 · AI润色扩写</p>
+
+    <!-- 通用设置 -->
+    <div class="top-bar">
+        <div class="field">📚 科目</div>
+        <select id="subjectSelect">
+            <option value="math" selected>数学</option>
+            <option value="english">英语</option>
+            <option value="chinese">语文</option>
+            <option value="physics">物理</option>
+            <option value="history">历史</option>
+            <option value="politics">政治</option>
+            <option value="chemistry">化学</option>
+            <option value="general">通用</option>
+        </select>
+        <div class="field">📝 反馈类型</div>
+        <select id="templateSelect">
+            <option value="regular">📖 常规课堂反馈</option>
+            <option value="exam">📊 考试/成绩分析</option>
+            <option value="pre_exam">🎯 考前嘱托</option>
+            <option value="simple">💬 简要反馈</option>
+        </select>
+    </div>
+
+    <!-- 标签页 -->
+    <div class="tabs">
+        <button class="tab active" data-panel="generatePanel">✨ 生成反馈</button>
+        <button class="tab" data-panel="managePanel">⚙️ 管理关键词</button>
+        <button class="tab" data-panel="phrasePanel">💾 常用短语库</button>
+        <button class="tab" data-panel="aiPanel">🤖 AI润色设置</button>
+    </div>
+
+    <!-- 生成面板 -->
+    <div id="generatePanel" class="panel active">
+        <!-- 开头模块 -->
+        <div class="top-bar" style="margin-bottom:10px;">
+            <div class="field">👋 开场白</div>
+            <select id="greetingTemplate">
+                <option value="家长您好，{date}{subject}课反馈如下：">家长您好，xx日{subject}课反馈如下：</option>
+                <option value="各位家长好，{date}{subject}课反馈如下：">各位家长好，xx日{subject}课反馈如下：</option>
+                <option value="家长你好，我是孩子的{subject}老师，{date}课堂记录如下：">家长你好，我是孩子的{subject}老师，xx日课堂记录如下：</option>
+            </select>
+            <div class="field">📅 日期</div>
+            <input type="text" id="dateInput" placeholder="如 3月22日" value="" style="width:100px;">
+            <div class="field">🧑‍🎓 学生姓名</div>
+            <input type="text" id="studentName" placeholder="输入姓名" autocomplete="off" style="width:90px;">
+            <div class="field">👥 称呼</div>
+            <select id="salutationSelect">
+                <option value="家长">家长</option>
+                <option value="妈妈">妈妈</option>
+                <option value="爸爸">爸爸</option>
+            </select>
+        </div>
+
+        <!-- 关键词选择区 -->
+        <div id="generateCategories"></div>
+
+        <div class="actions">
+            <button class="btn btn-primary" id="generateBtn">🔮 生成反馈</button>
+            <button class="btn btn-outline" id="clearSelectionBtn">🗑️ 清空选择</button>
+            <button class="btn btn-ghost" id="resetToDefaultBtn">🔄 恢复默认关键词</button>
+            <button class="btn btn-primary" id="polishBtn" style="background:#0d904f; box-shadow:0 4px 12px rgba(13,144,79,0.3);">✨ AI润色/扩写</button>
+        </div>
+
+        <div class="result-box" id="resultText" contenteditable="true"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-outline copy-btn" id="copyBtn">📋 复制反馈</button>
+            <button class="btn btn-ghost" id="copyPlainBtn">📋 复制纯文本</button>
+        </div>
+    </div>
+
+    <!-- 管理面板 -->
+    <div id="managePanel" class="panel">
+        <div id="manageCategories"></div>
+        <div class="add-category-row" style="display:flex;gap:8px;margin-top:12px;">
+            <input type="text" id="newCategoryName" placeholder="新分类名称，如：课堂表现">
+            <button class="btn-sm" id="addCategoryBtn">＋ 添加分类</button>
+        </div>
+        <hr>
+        <p class="hint">💾 数据自动保存在浏览器本地存储中。切换科目可管理不同科目的关键词库。</p>
+        <button class="btn-sm danger" id="exportDataBtn" style="margin-top:6px;">📤 导出全部配置</button>
+        <button class="btn-sm" id="importDataBtn" style="margin-left:6px;">📥 导入配置</button>
+        <input type="file" id="importFileInput" style="display:none;" accept=".json">
+    </div>
+
+    <!-- 常用短语面板 -->
+    <div id="phrasePanel" class="panel">
+        <p style="font-weight:600;margin-bottom:8px;">📝 常用开头/结尾/过渡语（点击复制）</p>
+        <div id="phraseList" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+        <hr>
+        <div class="add-keyword-form">
+            <input type="text" id="newPhraseInput" placeholder="添加常用短语">
+            <button class="btn-sm" id="addPhraseBtn">＋ 添加</button>
+        </div>
+    </div>
+
+    <!-- AI 面板 -->
+    <div id="aiPanel" class="panel">
+        <div class="ai-config" style="background:#f0f7ff;border-radius:14px;padding:14px;margin-top:10px;">
+            <h3 style="margin:0 0 10px;">🤖 AI润色配置（OpenAI兼容）</h3>
+            <label>🔑 API Key</label>
+            <input type="password" id="apiKeyInput" placeholder="sk-xxx" autocomplete="off" style="width:100%;padding:8px;border-radius:20px;border:1px solid #cbd5e1;margin:4px 0;">
+            <label>🌐 API 地址</label>
+            <input type="text" id="apiBaseInput" placeholder="https://api.deepseek.com/v1" value="https://api.deepseek.com/v1" style="width:100%;padding:8px;border-radius:20px;border:1px solid #cbd5e1;margin:4px 0;">
+            <label>🧠 模型名称</label>
+            <input type="text" id="modelNameInput" placeholder="deepseek-chat" value="deepseek-chat" style="width:100%;padding:8px;border-radius:20px;border:1px solid #cbd5e1;margin:4px 0;">
+            <div style="display:flex;gap:8px;margin-top:10px;">
+                <button class="btn-sm" id="saveApiConfigBtn">💾 保存</button>
+                <button class="btn-sm" id="testApiBtn">🔍 测试</button>
+                <button class="btn-sm danger" id="clearApiBtn">清除</button>
+            </div>
+            <p class="hint" style="margin-top:8px;">配置保存在浏览器本地</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ==================== 存储 ====================
+        const STORAGE_KEY = 'feedback_builder_data_v5';
+        const PHRASE_KEY = 'feedback_phrases_v5';
+        const API_KEY_STORAGE = 'feedback_api_cfg_v5';
+
+        // ==================== 高中数学大纲（课本知识点） ====================
+        const MATHEMATICS_BOOKS = [
+            { name: '必修第一册', topics: ['集合的概念与关系','集合的基本运算','充分条件与必要条件','全称量词与存在量词','等式与不等式性质','基本不等式','二次函数与方程、不等式','函数概念与表示','函数的单调性、奇偶性、周期性','幂函数','函数的应用（一）','指数与对数运算','指数函数','对数函数','函数的应用（二）','任意角与弧度制','三角函数概念','诱导公式','三角函数图像与性质','三角恒等变换','函数 y=Asin(ωx+φ) 模型及其应用'] },
+            { name: '必修第二册', topics: ['平面向量的概念及运算','平面向量基本定理与坐标表示','平面向量的应用','正弦定理、余弦定理','解三角形常见题型-极值最值','解三角形常见题型-角平分线与中线','复数概念','复数四则运算','基本立体图形及其直观图','空间几何体的表面积、体积','空间点、线、面之间的位置关系','线面平行与垂直判定','随机抽样','用样本估计总体','随机事件与概率','事件独立性','频率与概率'] },
+            { name: '选择性必修第一册', topics: ['空间向量运算','空间向量及其运算的坐标表示','空间向量的应用','直线的方程','圆的方程','直线与圆的位置关系','椭圆','双曲线','抛物线','直线与圆锥曲线的综合应用'] },
+            { name: '选择性必修第二册', topics: ['数列的概念与简单表示','等差数列及其前n项和','等比数列及其前n项和','数列求和','导数概念与几何意义','导数运算','导数的应用——函数的单调性','导数的应用——函数的极值','导数的应用——函数的最值'] },
+            { name: '选择性必修第三册', topics: ['分类加法与分步乘法计数原理','排列与组合','二项式定理','条件概率与全概率公式','离散型随机变量','二项分布','超几何分布','正态分布','相关关系','回归分析','独立性检验'] }
+        ];
+
+        // ==================== 默认关键词库（已移除“本节课内容”） ====================
+        const DEFAULT_DATA = {
+            math: { categories: [
+                { name: '课堂内容', keywords: [] },
+                { name: '课堂表现（正面）', keywords: ['认真听讲','积极发言','互动良好','紧跟课堂节奏','认真整理笔记','学习态度端正','做题认真沉得下心','有上进心','能主动提问','课堂专注认真','学习状态良好','执行力强','能沉下心做题','记笔记很认真','接受度较好','理解到位','知识掌握扎实'] },
+                { name: '课堂表现（需改进）', keywords: ['偶尔走神','需要更专注','互动不积极','作业完成情况不好','课下复习不到位','学习状态下降','笔记需要提醒才记','不怎么看笔记','做题较慢','审题不够细致','计算粗心','基础知识点掌握不够扎实','知识遗忘较快','存在畏难情绪','不够自信','思路不够清晰','综合运用易失误'] },
+                { name: '知识掌握评价', keywords: ['概念清晰','理解到位','进步明显','公式不熟','需要巩固','基础掌握扎实','计算能力弱','基础较差','做题正确率高','能够独立完成','需要加强练习','掌握情况良好','还需反复巩固'] },
+                { name: '改进建议', keywords: ['多练口算','整理错题','加强复习','注意书写','强化审题能力','精准抓取题干关键条件','熟记公式','夯实基础','多动手练习','调整做题顺序','限时训练','多记忆公式','课下加大投入时间','刷题巩固知识点','多看错题本','吃透基础题型','复习讲过的知识','调整学习状态','定下心揣摩条件步骤'] },
+                { name: '作业布置', keywords: ['复习讲过的题目','完成讲义剩余部分','整理错题并分析原因','背诵公式','完成数量积部分题目','熟记判定定理','完成复数模块题目','做学校配套练习','整理笔记并复习','完成高考真题练习','限时完成小题训练'] },
+                { name: '下节课内容', keywords: [] },
+            ] },
+            english: { categories: [
+                { name: '课堂内容', keywords: ['谓语动词时态','被动语态','非谓语动词','定语从句','状语从句','应用文写作','续写','语法填空','阅读理解','作文句式梳理','长难句分析','不规则动词','时态综合复习','一模试卷讲解','单词背诵检查'] },
+                { name: '课堂表现（正面）', keywords: ['积极回答问题','笔记整理非常好','知识吸收有进步','能主动提问','课上状态很好','背诵完成度高','造句积极','理解能力不错','学习态度端正','进步明显'] },
+                { name: '课堂表现（需改进）', keywords: ['单词背诵不足','作业未补完','知识点遗忘较多','长句书写有语法问题','笔记未及时复习','固定表达不熟','需要加强自主练习'] },
+                { name: '改进建议', keywords: ['背诵勾画句子','整理范文并背诵','多练习长难句','复习笔记内容','加强单词默写','及时完成作业','背熟不规则动词变化'] },
+                { name: '作业布置', keywords: ['背诵讲解过的作文','完成单词默写练习册','整理范文并背诵','背诵不规则动词变化','完成勾画题目','整理笔记并复习'] },
+                { name: '下节课内容', keywords: ['作文专题','阅读梳理','续写梳理','定语从句','非谓语动词综合','语法填空技巧'] },
+            ] },
+            chinese: { categories: [
+                { name: '课堂内容', keywords: ['病句辨析与修改','论证方法','论证思路','现代文阅读','古诗文鉴赏','作文写作','文言文翻译','语言运用','真题精讲','答题框架梳理'] },
+                { name: '课堂表现（正面）', keywords: ['专注认真','进步明显','正确率高','课堂状态积极','辨析题掌握扎实','能跟随步骤完成练习','态度端正'] },
+                { name: '课堂表现（需改进）', keywords: ['初次接触不够熟练','答题尚不熟练','需要强化规范作答','部分知识点遗忘'] },
+                { name: '改进建议', keywords: ['严格套用答题框架','复习知识框架','多做专项练习','巩固所学内容','加强规范作答训练'] },
+                { name: '作业布置', keywords: ['完成病句专项练习','完成论证方法练习题','复习知识框架','套用答题框架作答'] },
+                { name: '下节课内容', keywords: ['继续阅读专项','作文训练','下一专题讲解','综合练习'] },
+            ] },
+            physics: { categories: [
+                { name: '课堂内容', keywords: ['动能定理','平抛运动','板块模型','圆周运动','机械能守恒','动量定理','电场强度','电势差','闭合电路欧姆定律','磁场','电磁感应','月考试题讲解','模型综合复习'] },
+                { name: '课堂表现（正面）', keywords: ['认真听讲做笔记','基础没有问题','思路正确','能复述解题过程','学习很努力','整理笔记认真'] },
+                { name: '课堂表现（需改进）', keywords: ['审题不认真','看错题目条件','模型掌握不清楚','不够自信','知识串联不足','综合性知识掌握不到位'] },
+                { name: '改进建议', keywords: ['仔细审题圈关键信息','巩固模型解题思路','增强练习提升自信','从问题出发列方程','多做综合练习','整理错题思路方法'] },
+                { name: '作业布置', keywords: ['整理错题及思路','完成月考试卷','复习模型要点','完成专项练习'] },
+                { name: '下节课内容', keywords: ['综合复习','下一章节预习','错题精讲','模型专题'] },
+            ] },
+            history: { categories: [
+                { name: '课堂内容', keywords: ['殖民体系','一战','二战','冷战','亚非拉民族运动','苏联社会主义建设','二轮专题复习','选择题专项练习','材料大题训练'] },
+                { name: '课堂表现（正面）', keywords: ['紧跟课堂节奏','认真整理笔记','配合完成背诵','学习状态稳定','能跟上复习节奏','知识落实到位'] },
+                { name: '课堂表现（需改进）', keywords: ['课下背诵懈怠','作业完成度不足','存在畏难情绪','主动动笔意愿弱','答题熟练度不足'] },
+                { name: '改进建议', keywords: ['加强课下背诵','认真完成作业','克服畏难情绪','多动笔练习','建立答题自信心'] },
+                { name: '作业布置', keywords: ['背诵材料题标准答案','背诵历史阶段特征','抄写阶段特征','补齐选择题练习'] },
+                { name: '下节课内容', keywords: ['二轮专题继续','主观题分层训练','高考真题精讲'] },
+            ] },
+            politics: { categories: [
+                { name: '课堂内容', keywords: ['哲学概况','唯物论','辩证法','联系观','发展观','矛盾观','创新观','物质与意识','规律客观性','意识能动作用','马克思主义哲学'] },
+                { name: '课堂表现（正面）', keywords: ['专注认真','态度端正','紧跟老师思路','主动标记重难点','笔记整理规范完整','理解到位','学习状态积极高效'] },
+                { name: '课堂表现（需改进）', keywords: ['原理对应记忆需强化','结合例题不够熟练','需要提升解题能力'] },
+                { name: '改进建议', keywords: ['回顾笔记强化记忆','强化原理与方法论对应','结合典型例题巩固理解'] },
+                { name: '作业布置', keywords: ['回顾课堂笔记','强化原理记忆','完成配套练习'] },
+                { name: '下节课内容', keywords: ['辩证法深入','认识论','历史唯物主义','综合练习'] },
+            ] },
+            chemistry: { categories: [
+                { name: '课堂内容', keywords: ['离子反应','离子共存','氧化还原反应','化学平衡','电化学','元素化合物','有机化学','测试题讲解'] },
+                { name: '课堂表现（正面）', keywords: ['课堂表现积极','有上进心','学习态度值得肯定','能主动提出问题','有一定认知基础'] },
+                { name: '课堂表现（需改进）', keywords: ['部分问题偏离考点','做题偶尔犯懒','审题不够细致','计算缺乏严谨','基础知识点掌握不够扎实'] },
+                { name: '改进建议', keywords: ['强化审题能力','精准抓取题干条件','熟记常见离子组知识点','夯实基础','计算过程认真严谨'] },
+                { name: '作业布置', keywords: ['整理测验错题','分析错误原因','预习下一专题'] },
+                { name: '下节课内容', keywords: ['下一专题讲解','综合练习','错题回顾'] },
+            ] },
+            general: { categories: [
+                { name: '课堂内容', keywords: ['知识点讲解','习题练习','试卷讲评','专题复习','综合训练','知识梳理'] },
+                { name: '课堂表现（正面）', keywords: ['认真听讲','积极发言','互动良好','态度端正','进步明显','学习状态好'] },
+                { name: '课堂表现（需改进）', keywords: ['偶尔走神','需要更专注','积极性有待提高','作业完成不理想'] },
+                { name: '改进建议', keywords: ['加强复习','多做练习','整理错题','夯实基础'] },
+                { name: '作业布置', keywords: ['完成课后练习','复习课堂内容','整理笔记'] },
+                { name: '下节课内容', keywords: ['继续当前专题','新知识讲解','综合练习'] },
+            ] }
+        };
+        const DEFAULT_PHRASES = [
+            '有问题及时和我沟通。','孩子现阶段需要加大练习力度。','辛苦您多叮嘱孩子课下多做题。',
+            '希望我们一同努力，帮助孩子实现梦想。','课下的时间利用才是决定孩子最后成绩的关键。',
+            '孩子很聪明，一点就透。','总体上孩子上课学习态度很积极。','每周都能看到孩子在一点点进步。',
+        ];
+
+        // ==================== 数据加载 ====================
+        function loadAllData() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) {
+                    const parsed = JSON.parse(stored);
+                    if (parsed && typeof parsed === 'object') {
+                        const merged = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                        for (const [subj, data] of Object.entries(parsed)) {
+                            if (data && data.categories) merged[subj] = data;
+                        }
+                        return merged;
+                    }
+                }
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+        function loadPhrases() {
+            try {
+                const stored = localStorage.getItem(PHRASE_KEY);
+                if (stored) {
+                    const arr = JSON.parse(stored);
+                    if (Array.isArray(arr) && arr.length) return arr;
+                }
+            } catch (e) {}
+            return [...DEFAULT_PHRASES];
+        }
+        function saveAllData(data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+        function savePhrases(arr) { localStorage.setItem(PHRASE_KEY, JSON.stringify(arr)); }
+
+        let allData = loadAllData();
+        let phrases = loadPhrases();
+
+        function getCurrentSubject() { return document.getElementById('subjectSelect').value; }
+        function getCurrentCategories() {
+            const s = getCurrentSubject();
+            if (!allData[s]) allData[s] = JSON.parse(JSON.stringify(DEFAULT_DATA[s] || DEFAULT_DATA['general']));
+            return allData[s].categories;
+        }
+        function setCurrentCategories(cats) {
+            const s = getCurrentSubject();
+            allData[s].categories = cats;
+            saveAllData(allData);
+        }
+
+        // ==================== UI 元素 ====================
+        const tabBtns = document.querySelectorAll('.tab');
+        const panels = {
+            generate: document.getElementById('generatePanel'),
+            manage: document.getElementById('managePanel'),
+            phrase: document.getElementById('phrasePanel'),
+            ai: document.getElementById('aiPanel')
+        };
+        const generateCategoriesDiv = document.getElementById('generateCategories');
+        const manageCategoriesDiv = document.getElementById('manageCategories');
+        const studentNameInput = document.getElementById('studentName');
+        const salutationSelect = document.getElementById('salutationSelect');
+        const resultTextDiv = document.getElementById('resultText');
+        const generateBtn = document.getElementById('generateBtn');
+        const clearSelectionBtn = document.getElementById('clearSelectionBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const copyPlainBtn = document.getElementById('copyPlainBtn');
+        const subjectSelect = document.getElementById('subjectSelect');
+        const templateSelect = document.getElementById('templateSelect');
+        const greetingTemplateSelect = document.getElementById('greetingTemplate');
+        const dateInput = document.getElementById('dateInput');
+        const polishBtn = document.getElementById('polishBtn');
+
+        // 自动填充今天日期
+        (function() {
+            const now = new Date();
+            const m = now.getMonth() + 1;
+            const d = now.getDate();
+            dateInput.value = m + '月' + d + '日';
+        })();
+
+        function showToast(msg) {
+            const t = document.createElement('div');
+            t.className = 'toast';
+            t.textContent = msg;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 2200);
+        }
+
+        // 面板切换
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const panelName = btn.dataset.panel.replace('Panel', '');
+                Object.values(panels).forEach(p => p.classList.remove('active'));
+                if (panels[panelName]) panels[panelName].classList.add('active');
+                if (panelName === 'generate') renderGenerateCategories();
+                if (panelName === 'manage') renderManageCategories();
+                if (panelName === 'phrase') renderPhrases();
+            });
+        });
+        subjectSelect.addEventListener('change', () => {
+            renderGenerateCategories();
+            renderManageCategories();
+        });
+
+        // ==================== 生成面板：数学科目“课堂内容”和“下节课内容”使用课本筛选 ====================
+        function renderGenerateCategories() {
+            if (!generateCategoriesDiv) return;
+            const categories = getCurrentCategories();
+            const subject = getCurrentSubject();
+            let html = '';
+
+            categories.forEach((cat, catIndex) => {
+                // 数学科目且分类名为“课堂内容”或“下节课内容”时启用课本筛选
+                if (subject === 'math' && (cat.name === '课堂内容' || cat.name === '下节课内容')) {
+                    const bookSelectId = 'bookSelect_' + catIndex;
+                    const gridId = 'bookGrid_' + catIndex;
+                    html += `<div class="category-block">
+                        <div class="category-title">📌 ${escapeHtml(cat.name)}</div>
+                        <div class="book-selector">
+                            <span>📖 课本：</span>
+                            <select id="${bookSelectId}" data-cat-index="${catIndex}">
+                                ${MATHEMATICS_BOOKS.map((b, idx) => `<option value="${idx}" ${idx === 0 ? 'selected' : ''}>${b.name}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="keyword-grid" id="${gridId}"></div>
+                    </div>`;
+                } else {
+                    if (!cat.keywords || cat.keywords.length === 0) return;
+                    html += `<div class="category-block">
+                        <div class="category-title">📌 ${escapeHtml(cat.name)}</div>
+                        <div class="keyword-grid">`;
+                    cat.keywords.forEach((kw, kwIndex) => {
+                        const cbid = `cat_${catIndex}_kw_${kwIndex}`;
+                        html += `<label class="keyword-option" for="${cbid}">
+                            <input type="checkbox" id="${cbid}" data-cat-index="${catIndex}" data-kw-index="${kwIndex}">
+                            ${escapeHtml(kw)}
+                        </label>`;
+                    });
+                    html += `</div></div>`;
+                }
+            });
+
+            generateCategoriesDiv.innerHTML = html || '<p style="color:#888;">暂无分类，请先在"管理关键词"中添加分类和关键词。</p>';
+
+            // 初始化书本知识点网格（仅限数学的课堂内容和下节课内容）
+            if (subject === 'math') {
+                categories.forEach((cat, catIndex) => {
+                    if (cat.name === '课堂内容' || cat.name === '下节课内容') {
+                        const bookSelect = document.getElementById('bookSelect_' + catIndex);
+                        const grid = document.getElementById('bookGrid_' + catIndex);
+                        if (bookSelect && grid) {
+                            const updateGrid = () => {
+                                const bookIdx = parseInt(bookSelect.value, 10);
+                                const topics = MATHEMATICS_BOOKS[bookIdx] ? MATHEMATICS_BOOKS[bookIdx].topics : [];
+                                grid.innerHTML = topics.map((t, i) => {
+                                    const cbId = `book_${catIndex}_t_${i}`;
+                                    return `<label class="keyword-option" for="${cbId}">
+                                        <input type="checkbox" id="${cbId}" data-cat-name="${escapeHtml(cat.name)}" data-keyword="${escapeHtml(t)}">
+                                        ${escapeHtml(t)}
+                                    </label>`;
+                                }).join('');
+                            };
+                            bookSelect.addEventListener('change', updateGrid);
+                            updateGrid();
+                        }
+                    }
+                });
+            }
+        }
+
+        function escapeHtml(text) {
+            return String(text).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]);
+        }
+
+        // 收集勾选关键词（支持 data-keyword 属性）
+        function getSelectedKeywords() {
+            const selected = [];
+            const checkboxes = document.querySelectorAll('#generateCategories input[type="checkbox"]:checked');
+            const categories = getCurrentCategories();
+            checkboxes.forEach(cb => {
+                const keyword = cb.dataset.keyword;
+                const catName = cb.dataset.catName;
+                if (keyword && catName) {
+                    selected.push({ catName, keyword });
+                    return;
+                }
+                const catIndex = parseInt(cb.dataset.catIndex, 10);
+                const kwIndex = parseInt(cb.dataset.kwIndex, 10);
+                if (!isNaN(catIndex) && !isNaN(kwIndex) && categories[catIndex] && categories[catIndex].keywords[kwIndex]) {
+                    selected.push({ catName: categories[catIndex].name, keyword: categories[catIndex].keywords[kwIndex] });
+                }
+            });
+            return selected;
+        }
+
+        // ==================== 生成反馈文本（无本节课内容段落） ====================
+        function buildFeedbackText(name, salutation, selectedList, templateType, greetingTemplate, dateStr) {
+            const grouped = {};
+            selectedList.forEach(item => {
+                if (!grouped[item.catName]) grouped[item.catName] = [];
+                grouped[item.catName].push(item.keyword);
+            });
+            const namePart = name && name.trim() ? name.trim() : '';
+            const hasContent = Object.keys(grouped).length > 0;
+            const contentKws = grouped['课堂内容'] || [];
+            const positiveKws = grouped['课堂表现（正面）'] || [];
+            const negativeKws = grouped['课堂表现（需改进）'] || [];
+            const masteryKws = grouped['知识掌握评价'] || [];
+            const suggestionKws = grouped['改进建议'] || [];
+            const homeworkKws = grouped['作业布置'] || [];
+            const nextClassKws = grouped['下节课内容'] || [];
+            const allPerformanceKws = [...positiveKws, ...negativeKws];
+            const subject = getCurrentSubject();
+            const subjectNames = { math:'数学', english:'英语', chinese:'语文', physics:'物理', history:'历史', politics:'政治', chemistry:'化学', general:'' };
+            const subjectName = subjectNames[subject] || '';
+            let greeting = greetingTemplate || '家长您好，{date}{subject}课反馈如下：';
+            greeting = greeting.replace('{date}', dateStr || 'xx日').replace('{subject}', subjectName || '');
+
+            let lines = [];
+            if (templateType === 'exam') {
+                lines.push(greeting.replace('课反馈如下：','考试反馈如下：').replace('课堂记录如下：','考试反馈如下：'));
+                lines.push('');
+                if (contentKws.length) lines.push(`【考试内容】${contentKws.join('、')}。`);
+                if (allPerformanceKws.length) lines.push(`【成绩分析】${allPerformanceKws.join('，')}。`);
+                if (masteryKws.length) lines.push(`【知识掌握】${masteryKws.join('，')}。`);
+                if (negativeKws.length) lines.push(`【失分原因】${negativeKws.join('，')}。`);
+                if (suggestionKws.length) lines.push(`【改进方向】${suggestionKws.join('，')}。`);
+                if (homeworkKws.length) lines.push(`【作业】${homeworkKws.join('；')}。`);
+            } else if (templateType === 'pre_exam') {
+                lines.push(greeting.replace('课反馈如下：','考前嘱托如下：').replace('课堂记录如下：','考前嘱托如下：'));
+                lines.push('');
+                if (contentKws.length) lines.push(`【复习重点】${contentKws.join('、')}。`);
+                if (suggestionKws.length) lines.push(`【考前建议】${suggestionKws.join('，')}。`);
+                if (allPerformanceKws.length) lines.push(`【注意事项】${allPerformanceKws.join('，')}。`);
+                lines.push('', '预祝考试顺利，取得理想成绩！');
+            } else if (templateType === 'simple') {
+                lines.push(greeting);
+                if (contentKws.length) lines.push(`📖 内容：${contentKws.join('、')}。`);
+                if (allPerformanceKws.length) lines.push(`📝 表现：${allPerformanceKws.join('，')}。`);
+                if (homeworkKws.length) lines.push(`📋 作业：${homeworkKws.join('；')}。`);
+            } else {
+                lines.push(greeting);
+                lines.push('');
+                if (contentKws.length) lines.push(`【课堂内容】本节课主要讲解了${contentKws.join('、')}${contentKws.length>1?'等相关内容':'内容'}。`);
+                if (allPerformanceKws.length || masteryKws.length) {
+                    lines.push(`【课堂表现】`);
+                    const parts = [];
+                    if (positiveKws.length) parts.push(`孩子${positiveKws.join('，')}`);
+                    if (negativeKws.length) parts.push(`存在${negativeKws.join('，')}的情况`);
+                    if (masteryKws.length) parts.push(`知识掌握方面${masteryKws.join('，')}`);
+                    if (parts.length) lines.push(parts.join('。') + '。');
+                    else if (allPerformanceKws.length) lines.push(allPerformanceKws.join('，') + '。');
+                }
+                if (suggestionKws.length) lines.push(`【改进建议】${suggestionKws.join('，')}。`);
+                if (homeworkKws.length) { lines.push(`【作业】`); homeworkKws.forEach((kw,i)=>lines.push(`  ${i+1}. ${kw}`)); }
+                if (nextClassKws.length) lines.push(`【下节课内容】${nextClassKws.join('、')}。`);
+            }
+            if ((templateType==='regular'||templateType==='exam') && lines.length && !lines[lines.length-1].includes('有问题及时和我沟通')) {
+                lines.push('', '有问题及时和我沟通。');
+            }
+            if (!hasContent) lines.push('（未选择任何关键词，请先勾选上方关键词后生成）');
+            return lines.join('\n');
+        }
+
+        function generateFeedback() {
+            const name = studentNameInput.value.trim();
+            const salutation = salutationSelect.value;
+            const templateType = templateSelect.value;
+            const greeting = greetingTemplateSelect.value;
+            const dateStr = dateInput.value.trim();
+            const selected = getSelectedKeywords();
+            resultTextDiv.innerText = buildFeedbackText(name, salutation, selected, templateType, greeting, dateStr);
+        }
+
+        function clearAllCheckboxes() {
+            document.querySelectorAll('#generateCategories input[type="checkbox"]').forEach(cb => cb.checked = false);
+        }
+
+        // ==================== 管理面板 ====================
+        function renderManageCategories() {
+            if (!manageCategoriesDiv) return;
+            const categories = getCurrentCategories();
+            let html = '';
+            categories.forEach((cat, catIndex) => {
+                html += `<div class="manage-category">
+                    <div class="manage-category-header"><span>📂 ${escapeHtml(cat.name)}</span><button class="btn-sm danger" data-action="delete-cat" data-cat-index="${catIndex}">删除分类</button></div>
+                    <div class="manage-keywords">`;
+                cat.keywords.forEach((kw, kwIndex) => {
+                    html += `<span class="keyword-tag">${escapeHtml(kw)}<button data-action="delete-kw" data-cat-index="${catIndex}" data-kw-index="${kwIndex}">×</button></span>`;
+                });
+                html += `</div><div class="add-keyword-form"><input type="text" placeholder="添加关键词" id="addKwInput_${catIndex}"><button class="btn-sm" data-action="add-kw" data-cat-index="${catIndex}">＋ 添加</button></div></div>`;
+            });
+            manageCategoriesDiv.innerHTML = html || '<p style="color:#888;">暂无分类。</p>';
+            bindManageEvents();
+        }
+        function bindManageEvents() {
+            document.querySelectorAll('[data-action="delete-cat"]').forEach(btn => {
+                btn.onclick = () => {
+                    const idx = parseInt(btn.dataset.catIndex);
+                    const cats = getCurrentCategories();
+                    if (!isNaN(idx) && cats[idx] && confirm(`确定删除分类"${cats[idx].name}"吗？`)) {
+                        cats.splice(idx,1);
+                        setCurrentCategories(cats);
+                        renderManageCategories();
+                        renderGenerateCategories();
+                    }
+                };
+            });
+            document.querySelectorAll('[data-action="delete-kw"]').forEach(btn => {
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    const ci = parseInt(btn.dataset.catIndex);
+                    const ki = parseInt(btn.dataset.kwIndex);
+                    const cats = getCurrentCategories();
+                    if (!isNaN(ci) && !isNaN(ki) && cats[ci] && cats[ci].keywords[ki]!==undefined) {
+                        cats[ci].keywords.splice(ki,1);
+                        setCurrentCategories(cats);
+                        renderManageCategories();
+                        renderGenerateCategories();
+                    }
+                };
+            });
+            document.querySelectorAll('[data-action="add-kw"]').forEach(btn => {
+                btn.onclick = () => {
+                    const ci = parseInt(btn.dataset.catIndex);
+                    const input = document.getElementById('addKwInput_'+ci);
+                    const cats = getCurrentCategories();
+                    if (!input || isNaN(ci) || !cats[ci]) return;
+                    const kw = input.value.trim();
+                    if (!kw) { showToast('请输入关键词'); return; }
+                    if (cats[ci].keywords.includes(kw)) { showToast('已存在'); return; }
+                    cats[ci].keywords.push(kw);
+                    setCurrentCategories(cats);
+                    input.value = '';
+                    renderManageCategories();
+                    renderGenerateCategories();
+                };
+            });
+            document.querySelectorAll('[id^="addKwInput_"]').forEach(inp => {
+                inp.onkeypress = (e) => { if(e.key==='Enter'){ const ci=parseInt(inp.id.split('_')[1]); document.querySelector(`button[data-action="add-kw"][data-cat-index="${ci}"]`)?.click(); } };
+            });
+        }
+        document.getElementById('addCategoryBtn').onclick = () => {
+            const name = document.getElementById('newCategoryName').value.trim();
+            if (!name) { showToast('请输入分类名称'); return; }
+            const cats = getCurrentCategories();
+            if (cats.some(c=>c.name===name)) { showToast('已存在'); return; }
+            cats.push({ name, keywords:[] });
+            setCurrentCategories(cats);
+            document.getElementById('newCategoryName').value = '';
+            renderManageCategories();
+            renderGenerateCategories();
+        };
+
+        // 短语面板
+        function renderPhrases() {
+            const div = document.getElementById('phraseList');
+            if (!div) return;
+            div.innerHTML = phrases.map((p,i)=>`<span class="keyword-tag" style="cursor:pointer;" data-idx="${i}">${escapeHtml(p)} <button data-action="del-phrase" data-idx="${i}">×</button></span>`).join('') || '<span style="color:#888;">暂无</span>';
+            div.querySelectorAll('.keyword-tag').forEach(tag => {
+                tag.onclick = (e) => {
+                    if (e.target.dataset.action==='del-phrase') return;
+                    const idx = parseInt(tag.dataset.idx);
+                    if (!isNaN(idx) && phrases[idx]) navigator.clipboard.writeText(phrases[idx]).then(()=>showToast('✅ 已复制'));
+                };
+            });
+            div.querySelectorAll('[data-action="del-phrase"]').forEach(btn => {
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    const idx = parseInt(btn.dataset.idx);
+                    if (!isNaN(idx) && phrases[idx]) { phrases.splice(idx,1); savePhrases(phrases); renderPhrases(); }
+                };
+            });
+        }
+        document.getElementById('addPhraseBtn').onclick = () => {
+            const input = document.getElementById('newPhraseInput');
+            const txt = input.value.trim();
+            if (!txt) { showToast('请输入短语'); return; }
+            if (phrases.includes(txt)) { showToast('已存在'); return; }
+            phrases.push(txt);
+            savePhrases(phrases);
+            input.value = '';
+            renderPhrases();
+        };
+
+        // 事件绑定
+        generateBtn.onclick = generateFeedback;
+        clearSelectionBtn.onclick = clearAllCheckboxes;
+        copyBtn.onclick = () => {
+            const txt = resultTextDiv.innerText;
+            if (!txt.trim()) { showToast('请先生成反馈'); return; }
+            const html = resultTextDiv.innerHTML;
+            const blob = new Blob([html],{type:'text/html'});
+            const item = new ClipboardItem({'text/html':blob, 'text/plain':new Blob([txt],{type:'text/plain'})});
+            navigator.clipboard.write([item]).then(()=>showToast('✅ 已复制（保留格式）')).catch(()=>navigator.clipboard.writeText(txt).then(()=>showToast('✅ 已复制')));
+        };
+        copyPlainBtn.onclick = () => {
+            const txt = resultTextDiv.innerText;
+            if (!txt.trim()) { showToast('请先生成反馈'); return; }
+            navigator.clipboard.writeText(txt).then(()=>showToast('✅ 纯文本已复制'));
+        };
+        document.getElementById('resetToDefaultBtn').onclick = () => {
+            const s = getCurrentSubject();
+            if (confirm(`确定恢复"${s}"科目的默认关键词吗？`)) {
+                if (DEFAULT_DATA[s]) allData[s] = JSON.parse(JSON.stringify(DEFAULT_DATA[s]));
+                else allData[s] = JSON.parse(JSON.stringify(DEFAULT_DATA['general']));
+                saveAllData(allData);
+                renderGenerateCategories();
+                renderManageCategories();
+                showToast('✅ 已恢复');
+            }
+        };
+        document.getElementById('exportDataBtn').onclick = () => {
+            const blob = new Blob([JSON.stringify({allData, phrases, time:new Date().toISOString()},null,2)],{type:'application/json'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'feedback_config.json';
+            a.click();
+        };
+        document.getElementById('importDataBtn').onclick = () => document.getElementById('importFileInput').click();
+        document.getElementById('importFileInput').onchange = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (data.allData && typeof data.allData === 'object') {
+                        if (confirm('确定导入？将覆盖当前数据。')) {
+                            allData = data.allData;
+                            phrases = data.phrases || [];
+                            saveAllData(allData);
+                            savePhrases(phrases);
+                            renderGenerateCategories();
+                            renderManageCategories();
+                            renderPhrases();
+                            showToast('✅ 导入成功');
+                        }
+                    }
+                } catch (err) { showToast('文件格式错误'); }
+            };
+            reader.readAsText(file);
+        };
+
+        // AI 相关
+        function loadApiConfig() {
+            const def = { apiKey:'', apiBase:'https://api.deepseek.com/v1', model:'deepseek-chat' };
+            try {
+                const s = localStorage.getItem(API_KEY_STORAGE);
+                if (s) return {...def, ...JSON.parse(s)};
+            } catch(e){}
+            return def;
+        }
+        function saveApiConfig() {
+            const cfg = {
+                apiKey: document.getElementById('apiKeyInput').value.trim(),
+                apiBase: document.getElementById('apiBaseInput').value.trim(),
+                model: document.getElementById('modelNameInput').value.trim()
+            };
+            localStorage.setItem(API_KEY_STORAGE, JSON.stringify(cfg));
+        }
+        (function applyCfg() {
+            const cfg = loadApiConfig();
+            document.getElementById('apiKeyInput').value = cfg.apiKey;
+            document.getElementById('apiBaseInput').value = cfg.apiBase;
+            document.getElementById('modelNameInput').value = cfg.model;
+        })();
+        document.getElementById('saveApiConfigBtn').onclick = () => { saveApiConfig(); showToast('✅ 已保存'); };
+        document.getElementById('clearApiBtn').onclick = () => {
+            localStorage.removeItem(API_KEY_STORAGE);
+            document.getElementById('apiKeyInput').value = '';
+            document.getElementById('apiBaseInput').value = 'https://api.deepseek.com/v1';
+            document.getElementById('modelNameInput').value = 'deepseek-chat';
+            showToast('已清除');
+        };
+        document.getElementById('testApiBtn').onclick = async () => {
+            const cfg = loadApiConfig();
+            if (!cfg.apiKey) { showToast('请填写API Key'); return; }
+            try {
+                const res = await fetch(cfg.apiBase.replace(/\/$/,'')+'/models', { headers:{Authorization:'Bearer '+cfg.apiKey} });
+                if (res.ok) showToast('✅ 连接成功');
+                else showToast('连接失败: '+res.status);
+            } catch(e) { showToast('无法连接'); }
+        };
+        polishBtn.onclick = async () => {
+            const original = resultTextDiv.innerText;
+            if (!original.trim() || original.includes('未选择任何关键词')) { showToast('请先生成有效反馈'); return; }
+            const cfg = loadApiConfig();
+            if (!cfg.apiKey) { showToast('请先配置AI'); document.querySelector('.tab[data-panel="aiPanel"]').click(); return; }
+            polishBtn.disabled = true;
+            polishBtn.textContent = '⏳ 润色中...';
+            try {
+                const res = await fetch(cfg.apiBase.replace(/\/$/,'')+'/chat/completions', {
+                    method:'POST',
+                    headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.apiKey},
+                    body: JSON.stringify({
+                        model: cfg.model,
+                        messages: [
+                            {role:'system',content:'你是资深教师，请将以下学生反馈润色扩写，更详细有温度，保留原意，字数扩充30%~50%。'},
+                            {role:'user',content:original}
+                        ],
+                        temperature:0.7,
+                        max_tokens:1500
+                    })
+                });
+                if (!res.ok) throw new Error('API错误 '+res.status);
+                const data = await res.json();
+                const polished = data.choices?.[0]?.message?.content;
+                if (polished) resultTextDiv.innerText = polished;
+            } catch(e) { showToast('润色失败: '+e.message); }
+            polishBtn.disabled = false;
+            polishBtn.textContent = '✨ AI润色/扩写';
+        };
+
+        // 初始化
+        renderGenerateCategories();
+        renderPhrases();
+        templateSelect.value = 'regular';
+    })();
+</script>
+</body>
+</html>
